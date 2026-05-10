@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { tags, getTagPreviewFonts } from '../../../data/load';
+
+const TAGS_PER_PAGE = 48;
+const allTags = [...tags].sort((a, b) => b.fonts.length - a.fonts.length);
+const totalPages = Math.ceil(allTags.length / TAGS_PER_PAGE);
+
+export function getStaticPaths() {
+  const sorted = [...tags].sort((a, b) => b.fonts.length - a.fonts.length);
+  const perPage = 48;
+  const total = Math.ceil(sorted.length / perPage);
+  const paths = [];
+  for (let i = 2; i <= total; i++) {
+    paths.push({ params: { page: String(i) } });
+  }
+  return paths;
+}
+
+const { page } = Astro.params;
+const pageNum = Number(page);
+const start = (pageNum - 1) * TAGS_PER_PAGE;
+const pageTags = allTags.slice(start, start + TAGS_PER_PAGE);
+
+const tagPreviews = new Map<string, string>();
+for (const tag of pageTags) {
+  const previewFonts = getTagPreviewFonts(tag.slug, 1);
+  if (previewFonts[0]?.image) {
+    tagPreviews.set(tag.slug, previewFonts[0].image);
+  }
+}
+---
+
+<BaseLayout
+  title={`Tags – Seite ${pageNum}`}
+  description={`Schriftarten Kategorien, Seite ${pageNum} von ${totalPages}.`}
+>
+  <div class="page-header">
+    <h1>Tags <span style="font-weight:400;font-size:0.5em;color:var(--text-muted)">S.{pageNum}</span></h1>
+  </div>
+
+  <div class="tag-grid">
+    {pageTags.map(tag => {
+      const img = tagPreviews.get(tag.slug);
+      return (
+        <a href={`/tags/${tag.slug}`} class="tag-card">
+          <div class="tag-card-preview">
+            {img ? (
+              <img src={img} alt={tag.h1} loading="lazy" decoding="async" width="300" height="190" />
+            ) : (
+              <div class="tag-card-placeholder">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/>
+                </svg>
+              </div>
+            )}
+          </div>
+          <div class="tag-card-body">
+            <h3 class="tag-card-title">{tag.h1 || tag.slug.replace(/-/g, ' ')}</h3>
+            <span class="tag-card-count">{tag.fonts.length} {tag.fonts.length === 1 ? 'Font' : 'Fonts'}</span>
+          </div>
+        </a>
+      );
+    })}
+  </div>
+
+  <div class="tag-pagination">
+    <div class="tag-page-links">
+      {pageNum > 1 && <a href={pageNum === 2 ? '/tags' : `/tags/page/${pageNum - 1}`} class="tag-page-btn">&larr;</a>}
+      {Array.from({ length: Math.min(totalPages, 10) }, (_, i) => {
+        const p = Math.max(1, Math.min(pageNum - 4, totalPages - 9)) + i;
+        if (p > totalPages) return null;
+        return <a href={p === 1 ? '/tags' : `/tags/page/${p}`} class:list={['tag-page-btn', { active: p === pageNum }]}>{p}</a>;
+      })}
+      {pageNum < totalPages && <a href={`/tags/page/${pageNum + 1}`} class="tag-page-btn">&rarr;</a>}
+    </div>
+  </div>
+</BaseLayout>

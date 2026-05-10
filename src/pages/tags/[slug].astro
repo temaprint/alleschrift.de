@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FontCard from '../../components/FontCard.astro';
+import AdBanner from '../../components/AdBanner.astro';
+import { tags, getFontBySlug } from '../../data/load';
+
+export function getStaticPaths() {
+  return tags.map(t => ({
+    params: { slug: t.slug },
+    props: { tag: t },
+  }));
+}
+
+const { tag } = Astro.props;
+const tagFonts = tag.fonts.map(slug => getFontBySlug(slug)).filter(Boolean);
+---
+
+<BaseLayout
+  title={tag.title}
+  description={tag.description || tag.metaDescription}
+>
+  <div class="page-header">
+    <h1>{tag.h1}</h1>
+    <p>{tag.description}</p>
+  </div>
+
+  <AdBanner slot="top" />
+
+  {tagFonts.length > 0 ? (
+    <div class="bento">
+      {tagFonts.map((f, i) => f && (
+        <FontCard
+          slug={f.slug}
+          image={f.image}
+          alt={f.h1 || f.title}
+          title={f.h1 || f.title}
+          description={f.description}
+          formats={f.formats}
+          tags={f.tags}
+          featured={i === 0 && tagFonts.length > 2}
+        />
+      ))}
+    </div>
+  ) : (
+    <p style="color:var(--text-muted);text-align:center;padding:3rem 0;font-weight:600">Keine Schriftarten gefunden.</p>
+  )}
+
+  <AdBanner slot="bottom" />
+</BaseLayout>

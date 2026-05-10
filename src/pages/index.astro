@@ -1,0 +1,111 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FontCard from '../components/FontCard.astro';
+import AdBanner from '../components/AdBanner.astro';
+import Pagination from '../components/Pagination.astro';
+import { fonts, tags, articles, PER_PAGE } from '../data/load';
+
+const featuredNames = ['San Francisco Schriftart','Matrosen','Astrolight Signature','Mostra Nuova','Halja','Gewitter','Caribold','Betterfly','Rafaella'];
+const featuredFonts = featuredNames.map(n => fonts.find(f => f.title === n)).filter(Boolean);
+const pageFonts = fonts.slice(0, PER_PAGE);
+const totalFonts = fonts.length;
+const totalPages = Math.ceil(totalFonts / PER_PAGE);
+const popularTags = tags.sort((a, b) => b.fonts.length - a.fonts.length).slice(0, 10);
+---
+
+<BaseLayout
+  title="Kostenlose Schriftarten zum Download"
+  description="Entdecken Sie über 7.000 kostenlose Schriftarten für jeden Geschmack. Laden Sie stilvolle Fonts für Ihre kreativen Projekte schnell und einfach herunter."
+>
+  <!-- Hero -->
+  <div class="hero-banner">
+    <h1>Kostenlose<br/>Schriftarten</h1>
+    <span class="hero-count">{totalFonts.toLocaleString('de-DE')} Fonts</span>
+    <p>Für jedes Projekt, für jeden Geschmack. Sofort herunterladen.</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div class="stat-num">{totalFonts.toLocaleString('de-DE')}</div>
+      <div class="stat-label">Schriftarten</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">{tags.length.toLocaleString('de-DE')}</div>
+      <div class="stat-label">Kategorien</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">3</div>
+      <div class="stat-label">Formate</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Kostenlos</div>
+    </div>
+  </div>
+
+  <div class="section-label">
+    <span>Empfehlungen</span>
+  </div>
+
+  <div class="bento bento-featured">
+    {featuredFonts.map((f, i) => (
+      <FontCard
+        slug={f.slug}
+        image={f.image}
+        alt={f.h1 || f.title}
+        title={f.h1 || f.title}
+        description={f.description}
+        formats={f.formats}
+        tags={f.tags}
+        featured={i < 2}
+      />
+    ))}
+  </div>
+
+  <AdBanner slot="middle" />
+
+  <div class="section-label">
+    <span>Aktuelle Schriftarten</span>
+  </div>
+
+  <div class="bento">
+    {pageFonts.map((f, i) => (
+      <FontCard
+        slug={f.slug}
+        image={f.image}
+        alt={f.h1 || f.title}
+        title={f.h1 || f.title}
+        description={f.description}
+        formats={f.formats}
+        tags={f.tags}
+        featured={i === 0}
+      />
+    ))}
+  </div>
+
+  <Pagination currentPage={1} totalPages={totalPages} basePath="/" />
+
+  <AdBanner slot="bottom" />
+
+  <div class="section-label" style="margin-top:1rem">
+    <span>Beliebte Tags</span>
+  </div>
+  <div class="tag-list">
+    {popularTags.map(tag => (
+      <a href={`/tags/${tag.slug}`} class="tag-pill">{tag.h1 || tag.slug.replace(/-/g, ' ')}</a>
+    ))}
+  </div>
+
+  <div class="home-desc">
+    <h2>Alleschrift.de</h2>
+    <p>
+      Willkommen bei Alleschrift.de – Ihrer besten Anlaufstelle für kostenlose Schriftarten.
+      Unsere sorgfältig kuratierte Sammlung bietet eine breite Auswahl: von eleganten Serifenschriften bis hin zu modernen serifenlosen Fonts.
+    </p>
+    <p>
+      Jede Schriftart wurde aufgrund ihres herausragenden Designs und ihrer Vielseitigkeit ausgewählt.
+      Egal, ob Sie Grafikdesigner, Webentwickler oder kreativer Profi sind – hier finden Sie die perfekte Schrift.
+    </p>
+  </div>
+</BaseLayout>

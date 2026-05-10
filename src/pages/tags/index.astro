@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { tags, getTagPreviewFonts } from '../../data/load';
+
+const TAGS_PER_PAGE = 48;
+const sortedTags = tags.sort((a, b) => b.fonts.length - a.fonts.length);
+
+const totalTagPages = Math.ceil(sortedTags.length / TAGS_PER_PAGE);
+
+const pageTags = sortedTags.slice(0, TAGS_PER_PAGE);
+
+// Preload preview images for each tag
+const tagPreviews = new Map<string, string>();
+for (const tag of pageTags) {
+  const previewFonts = getTagPreviewFonts(tag.slug, 1);
+  if (previewFonts[0]?.image) {
+    tagPreviews.set(tag.slug, previewFonts[0].image);
+  }
+}
+---
+
+<BaseLayout
+  title="Alle Tags – Schriftarten Kategorien"
+  description="Durchsuchen Sie Schriftarten nach Kategorien und Tags."
+>
+  <div class="page-header">
+    <h1>Alle Tags</h1>
+    <p>{sortedTags.length} Kategorien von Schriftarten</p>
+  </div>
+
+  <div class="tag-grid">
+    {pageTags.map(tag => {
+      const img = tagPreviews.get(tag.slug);
+      return (
+        <a href={`/tags/${tag.slug}`} class="tag-card">
+          <div class="tag-card-preview">
+            {img ? (
+              <img src={img} alt={tag.h1} loading="lazy" decoding="async" width="300" height="190" />
+            ) : (
+              <div class="tag-card-placeholder">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/>
+                </svg>
+              </div>
+            )}
+          </div>
+          <div class="tag-card-body">
+            <h3 class="tag-card-title">{tag.h1 || tag.slug.replace(/-/g, ' ')}</h3>
+            <span class="tag-card-count">{tag.fonts.length} {tag.fonts.length === 1 ? 'Font' : 'Fonts'}</span>
+          </div>
+        </a>
+      );
+    })}
+  </div>
+
+  {totalTagPages > 1 && (
+    <div class="tag-pagination">
+      <span class="tag-page-info">Zeige 1–{TAGS_PER_PAGE} von {sortedTags.length}</span>
+      <div class="tag-page-links">
+        {Array.from({ length: Math.min(totalTagPages, 10) }, (_, i) => i + 1).map(p => (
+          <a href={`/tags/page/${p}`} class:list={['tag-page-btn', { active: p === 1 }]}>{p}</a>
+        ))}
+        {totalTagPages > 10 && (
+          <>
+            <span>…</span>
+            <a href={`/tags/page/${totalTagPages}`} class="tag-page-btn">{totalTagPages}</a>
+          </>
+        )}
+      </div>
+    </div>
+  )}
+</BaseLayout>

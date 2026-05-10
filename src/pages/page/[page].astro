@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FontCard from '../../components/FontCard.astro';
+import AdBanner from '../../components/AdBanner.astro';
+import Pagination from '../../components/Pagination.astro';
+import { fonts, PER_PAGE, TOTAL_PAGES } from '../../data/load';
+
+export function getStaticPaths() {
+  const paths = [];
+  for (let i = 2; i <= TOTAL_PAGES; i++) {
+    paths.push({ params: { page: String(i) } });
+  }
+  return paths;
+}
+
+const { page } = Astro.params;
+const pageNum = Number(page);
+const start = (pageNum - 1) * PER_PAGE;
+const pageFonts = fonts.slice(start, start + PER_PAGE);
+---
+
+<BaseLayout
+  title={`Kostenlose Schriftarten – Seite ${pageNum}`}
+  description={`Kostenlose Schriftarten zum Download. Seite ${pageNum} von ${TOTAL_PAGES}.`}
+>
+  <div class="page-header">
+    <h1>Schriftarten <span style="font-weight:400;font-size:0.5em;color:var(--text-muted)">S.{pageNum}</span></h1>
+  </div>
+
+  <AdBanner slot="top" />
+
+  <div class="bento">
+    {pageFonts.map(f => (
+      <FontCard
+        slug={f.slug}
+        image={f.image}
+        alt={f.h1 || f.title}
+        title={f.h1 || f.title}
+        description={f.description}
+        formats={f.formats}
+        tags={f.tags}
+      />
+    ))}
+  </div>
+
+  <Pagination currentPage={pageNum} totalPages={TOTAL_PAGES} basePath="/" />
+</BaseLayout>

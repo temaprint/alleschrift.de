@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdBanner from '../../components/AdBanner.astro';
+import { articles } from '../../data/load';
+import type { Article } from '../../data/load';
+
+export function getStaticPaths() {
+  return articles.map(a => ({
+    params: { slug: a.slug },
+    props: { article: a },
+  }));
+}
+
+const { article } = Astro.props;
+---
+
+<BaseLayout
+  title={article.title}
+  description={article.description || article.metaDescription}
+>
+  <article class="article">
+    <div class="page-header">
+      <h1>{article.h1}</h1>
+      <p class="article-desc">{article.description}</p>
+    </div>
+
+    <AdBanner slot="top" />
+
+    {article.content && (
+      <div class="content" set:html={article.content} />
+    )}
+
+    <AdBanner slot="bottom" />
+  </article>
+</BaseLayout>

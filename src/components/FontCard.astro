@@ -1,0 +1,54 @@
+---
+interface Props {
+  slug: string;
+  image: string;
+  alt: string;
+  title: string;
+  description?: string;
+  formats?: string;
+  tags?: string[];
+  featured?: boolean;
+}
+
+const { slug, image, alt, title, description, formats, tags = [], featured = false } = Astro.props;
+
+// Parse formats string like "Available formats: OTF, TTF, WOFF"
+const fmtList = formats
+  ? formats.replace(/Available formats:\s*/i, '').split(',').map(f => f.trim()).filter(Boolean)
+  : [];
+
+// Show max 2 tags on card
+const cardTags = tags.slice(0, 2);
+---
+
+<a href={`/fonts/${slug}`} class:list={['font-card-link', { featured }]}>
+  <article class="font-card">
+    <div class="fc-preview">
+      <img src={image} alt={alt} loading="lazy" decoding="async" width="400" height="250" />
+      {featured && <span class="fc-badge">Featured</span>}
+      <div class="fc-overlay">
+        <span class="fc-go">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </span>
+      </div>
+    </div>
+    <div class="fc-body">
+      <h3 class="fc-title">{title}</h3>
+      {description && <p class="fc-desc">{description}</p>}
+      <div class="fc-meta">
+        <div class="fc-tags">
+          {cardTags.map(tag => (
+            <span class="fc-tag">{tag.replace(/-/g, ' ')}</span>
+          ))}
+        </div>
+        {fmtList.length > 0 && (
+          <div class="fc-formats">
+            {fmtList.map(fmt => (
+              <span class="fc-fmt">{fmt}</span>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  </article>
+</a>

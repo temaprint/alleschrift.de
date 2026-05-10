@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { articles } from '../../data/load';
+
+// Unique accent colors for each article card
+const accents = ['#E8553A', '#6C5CE7', '#00B894', '#FDCB6E', '#E17055', '#0984E3', '#D63031', '#A29BFE', '#55EFC4', '#FFEAA7',
+  '#E8553A', '#6C5CE7', '#00B894', '#FDCB6E', '#E17055', '#0984E3', '#D63031', '#A29BFE', '#55EFC4', '#FFEAA7'];
+
+// Topic icons based on slug keywords
+function getIcon(slug: string): string {
+  if (slug.includes('create') || slug.includes('make') || slug.includes('draw')) return 'create';
+  if (slug.includes('download') || slug.includes('install') || slug.includes('import') || slug.includes('upload')) return 'download';
+  if (slug.includes('photoshop') || slug.includes('procreate') || slug.includes('powerpoint')) return 'app';
+  if (slug.includes('pair') || slug.includes('many') || slug.includes('change') || slug.includes('embed')) return 'settings';
+  if (slug.includes('write')) return 'write';
+  return 'font';
+}
+---
+
+<BaseLayout
+  title="Artikel über Schriftarten"
+  description="Tipps und Ratgeber rund um Schriftarten, Typografie und Design."
+>
+  <div class="page-header">
+    <h1>Artikel</h1>
+    <p>Tipps und Ratgeber rund um Schriftarten und Typografie</p>
+  </div>
+
+  <div class="articles-grid">
+    {articles.map((article, i) => {
+      const color = accents[i % accents.length];
+      const icon = getIcon(article.slug);
+      return (
+        <a href={`/articles/${article.slug}`} class="article-card">
+          <div class="ac-preview" style={`background: ${color}15; border-color: ${color}40`}>
+            <div class="ac-icon" style={`background: ${color}; color: #fff`}>
+              {icon === 'create' && (
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/>
+                </svg>
+              )}
+              {icon === 'download' && (
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+              )}
+              {icon === 'app' && (
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                </svg>
+              )}
+              {icon === 'settings' && (
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+              )}
+              {icon === 'write' && (
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                </svg>
+              )}
+              {icon === 'font' && (
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/>
+                </svg>
+              )}
+            </div>
+          </div>
+          <div class="ac-body">
+            <h2 class="ac-title">{article.h1}</h2>
+            <p class="ac-desc">{article.description}</p>
+            <span class="ac-link" style={`color: ${color}`}>
+              Lesen
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </span>
+          </div>
+        </a>
+      );
+    })}
+  </div>
+</BaseLayout>

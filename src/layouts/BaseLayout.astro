@@ -1,0 +1,179 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  canonical?: string;
+  image?: string;
+  type?: string;
+}
+
+const { title, description, canonical, image, type = 'website' } = Astro.props;
+const siteName = 'Alleschrift.de';
+const siteUrl = 'https://alleschrift.de';
+const fullTitle = title === siteName ? title : `${title} | ${siteName}`;
+const ogImage = image ? new URL(image, siteUrl).href : `${siteUrl}/favicon-512x512.png`;
+const canonicalUrl = canonical || new URL(Astro.url.pathname, siteUrl).href;
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- SEO -->
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content="de_DE" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <!-- Favicons -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon-180x180.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+    <link rel="icon" type="image/png" sizes="256x256" href="/favicon-256x256.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512x512.png" />
+
+    <!-- PWA -->
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#E8553A" />
+    <meta name="application-name" content="Alleschrift" />
+    <meta name="apple-mobile-web-app-title" content="Alleschrift" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Preconnect -->
+    <link rel="preconnect" href="https://pagead2.googlesyndication.com" />
+    <link rel="preconnect" href="https://googleads.g.doubleclick.net" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+    <!-- AdSense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9598635653538680" crossorigin="anonymous"></script>
+
+    <!-- Theme -->
+    <script is:inline>
+      const theme = localStorage.getItem('theme') ||
+        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.dataset.theme = theme;
+    </script>
+
+    <!-- Favicon switcher (active/passive tab) -->
+    <script is:inline>
+      const activeFavicon = "/favicon.ico";
+      const passiveFavicon = "/favicon-passive-32x32.png";
+      function setFavicon(url) {
+        document.querySelectorAll("link[rel='icon']").forEach(function(el) { el.remove(); });
+        var link = document.createElement("link");
+        link.rel = "icon";
+        link.href = url + "?v=" + Date.now();
+        document.head.appendChild(link);
+      }
+      function updateFavicon() {
+        setFavicon(document.hidden ? passiveFavicon : activeFavicon);
+      }
+      document.addEventListener("visibilitychange", updateFavicon);
+      window.addEventListener("focus", updateFavicon);
+      window.addEventListener("blur", updateFavicon);
+      updateFavicon();
+    </script>
+
+    <!-- Global Styles -->
+    <style is:global>
+      @import '../styles/global.css';
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <nav class="nav">
+        <a href="/" class="logo">
+          <img src="/logo.svg" alt="Alleschrift" width="32" height="32" class="logo-img" />
+          <span>Alleschrift</span>
+        </a>
+
+        <div class="nav-links">
+          <a href="/tags">Tags</a>
+          <a href="/articles">Artikel</a>
+        </div>
+
+        <div class="nav-actions">
+          <button id="theme-toggle" class="icon-btn" aria-label="Thema wechseln">
+            <svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+              <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+            <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+
+          <button id="menu-toggle" class="icon-btn mobile-only" aria-label="Menü">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </nav>
+
+      <div id="mobile-menu" class="mobile-menu">
+        <a href="/tags">Tags</a>
+        <a href="/articles">Artikel</a>
+      </div>
+    </header>
+
+    <main class="main">
+      <slot />
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <span class="footer-brand">Alleschrift</span>
+        <p class="footer-copy">&copy; 2026 Kostenlose Schriftarten</p>
+        <div class="footer-links">
+          <a href="https://allbestfonts.com/" hreflang="en">EN</a>
+          <a href="https://shriftkrasivo.ru/" hreflang="ru">RU</a>
+          <a href="https://toutpolices.com/" hreflang="fr">FR</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const btn = document.getElementById('theme-toggle');
+      btn?.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem('theme', next);
+      });
+
+      const menuBtn = document.getElementById('menu-toggle');
+      const menu = document.getElementById('mobile-menu');
+      menuBtn?.addEventListener('click', () => menu?.classList.toggle('open'));
+    </script>
+  </body>
+</html>

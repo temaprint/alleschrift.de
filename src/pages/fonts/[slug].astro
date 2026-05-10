@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdBanner from '../../components/AdBanner.astro';
+import { fonts } from '../../data/load';
+import type { Font } from '../../data/load';
+
+export function getStaticPaths() {
+  return fonts.map(f => ({
+    params: { slug: f.slug },
+    props: { font: f },
+  }));
+}
+
+const { font } = Astro.props;
+const relatedTags = font.tags.slice(0, 5);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": font.h1,
+  "description": font.description,
+  "image": font.image,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "EUR",
+    "availability": "https://schema.org/InStock"
+  }
+};
+---
+
+<BaseLayout
+  title={font.title}
+  description={font.description || font.metaDescription}
+>
+  <article class="article">
+    <div class="page-header">
+      <h1>{font.h1}</h1>
+      <p class="article-desc">{font.description}</p>
+    </div>
+
+    <div class="article-hero">
+      <img src={font.image} alt={font.imageAlt || font.h1} width="800" height="500" loading="eager" />
+    </div>
+
+    <AdBanner slot="top" />
+
+    {font.downloadUrl && (
+      <div class="download-box">
+        <a href={font.downloadUrl} class="download-btn" rel="nofollow">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download
+        </a>
+        <p class="download-formats">{font.formats}</p>
+      </div>
+    )}
+
+    {relatedTags.length > 0 && (
+      <div class="tag-list">
+        {relatedTags.map(tag => (
+          <a href={`/tags/${tag}`} class="tag-pill">{tag.replace(/-/g, ' ')}</a>
+        ))}
+      </div>
+    )}
+
+    <AdBanner slot="middle" />
+
+    {font.content && (
+      <div class="content" set:html={font.content} />
+    )}
+
+    <AdBanner slot="bottom" />
+  </article>
+
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+</BaseLayout>
